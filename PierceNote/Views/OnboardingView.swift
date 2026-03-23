@@ -168,8 +168,7 @@ struct OnboardingView: View {
                 .foregroundStyle(Color.accentColor)
 
             Text("Transcription Model")
-                .font(.title2)
-                .fontWeight(.semibold)
+                .font(.system(.title2, design: .rounded, weight: .semibold))
 
             Text("Choose a WhisperKit model. Larger models are more accurate but use more disk space and memory.")
                 .font(.body)
@@ -204,8 +203,7 @@ struct OnboardingView: View {
                 .foregroundStyle(Color.accentColor)
 
             Text("Your Church")
-                .font(.title2)
-                .fontWeight(.semibold)
+                .font(.system(.title2, design: .rounded, weight: .semibold))
 
             Text("Tell us about your church so generated content can be personalized.")
                 .font(.body)
@@ -323,8 +321,7 @@ struct OnboardingView: View {
                 .foregroundStyle(Color.accentColor)
 
             Text("AI Backend")
-                .font(.title2)
-                .fontWeight(.semibold)
+                .font(.system(.title2, design: .rounded, weight: .semibold))
 
             Text("Choose how PierceNote generates content from your transcripts.")
                 .font(.body)
@@ -402,8 +399,7 @@ struct OnboardingView: View {
                     .foregroundStyle(.green)
 
                 Text("Model Ready!")
-                    .font(.title2)
-                    .fontWeight(.semibold)
+                    .font(.system(.title2, design: .rounded, weight: .semibold))
 
                 Text("\(settings.mlxModelChoice.displayName) is downloaded and ready to use.")
                     .font(.body)
@@ -415,8 +411,7 @@ struct OnboardingView: View {
                     .foregroundStyle(.orange)
 
                 Text("Download Failed")
-                    .font(.title2)
-                    .fontWeight(.semibold)
+                    .font(.system(.title2, design: .rounded, weight: .semibold))
 
                 Text(error)
                     .font(.caption)
@@ -433,8 +428,7 @@ struct OnboardingView: View {
                     .foregroundStyle(Color.accentColor)
 
                 Text("Download AI Model")
-                    .font(.title2)
-                    .fontWeight(.semibold)
+                    .font(.system(.title2, design: .rounded, weight: .semibold))
 
                 Text("PierceNote needs to download \(settings.mlxModelChoice.displayName) to generate content locally on your Mac.")
                     .font(.body)
@@ -483,8 +477,7 @@ struct OnboardingView: View {
                 .foregroundStyle(Color.accentColor)
 
             Text("Watch Folder")
-                .font(.title2)
-                .fontWeight(.semibold)
+                .font(.system(.title2, design: .rounded, weight: .semibold))
 
             Text("PierceNote can automatically process new audio files added to a folder. You can also drag and drop files manually.")
                 .font(.body)
