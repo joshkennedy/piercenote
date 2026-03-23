@@ -130,7 +130,7 @@ struct SidebarView: View {
         }
 
         // Status bar
-        VStack(spacing: 2) {
+        VStack(spacing: Theme.spacingXS) {
             if appState.isProcessing {
                 HStack(spacing: Theme.spacingXS) {
                     ProgressView()
@@ -221,7 +221,7 @@ struct RecordingRow: View {
         HStack(spacing: Theme.spacingSM) {
             statusIndicator
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Theme.spacingXS) {
                 Text(recording.displayName)
                     .font(.body)
                     .lineLimit(1)
@@ -454,8 +454,8 @@ struct RecordingDetailView: View {
                 Label(recording.status.rawValue.capitalized, systemImage: recording.statusIcon)
                     .font(.caption)
                     .foregroundStyle(Theme.statusColor(for: recording.status))
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
+                    .padding(.horizontal, Theme.spacingSM)
+                    .padding(.vertical, Theme.spacingXS)
                     .background(Theme.statusColor(for: recording.status).opacity(0.1))
                     .clipShape(Capsule())
 
@@ -502,7 +502,7 @@ struct RecordingDetailView: View {
             }
 
             // Compact metadata grid — two rows of labeled values
-            Grid(alignment: .leading, horizontalSpacing: Theme.spacingLG, verticalSpacing: 6) {
+            Grid(alignment: .leading, horizontalSpacing: Theme.spacingLG, verticalSpacing: Theme.spacingXS) {
                 GridRow {
                     metadataLabel("Speaker")
                     metadataLabel("Series")
@@ -514,7 +514,7 @@ struct RecordingDetailView: View {
                     Button {
                         showSpeakerPopover = true
                     } label: {
-                        HStack(spacing: 3) {
+                        HStack(spacing: Theme.spacingXS) {
                             Text(recording.speakerName ?? recording.speaker?.name ?? "Add speaker")
                                 .foregroundStyle(recording.speaker != nil || recording.speakerName != nil ? .primary : .tertiary)
                             Image(systemName: "chevron.up.chevron.down")
@@ -529,7 +529,7 @@ struct RecordingDetailView: View {
                     }
 
                     // Series — inline picker styled as button
-                    HStack(spacing: 4) {
+                    HStack(spacing: Theme.spacingXS) {
                         Picker("", selection: Binding(
                             get: { recording.series?.id },
                             set: { newID in
@@ -636,7 +636,7 @@ struct RecordingDetailView: View {
                     .buttonStyle(.plain)
                 }
             }
-            .padding(8)
+            .padding(Theme.spacingSM)
 
             Divider()
 
@@ -645,7 +645,7 @@ struct RecordingDetailView: View {
                 Text("No speakers in roster")
                     .font(.caption)
                     .foregroundStyle(.tertiary)
-                    .padding(8)
+                    .padding(Theme.spacingSM)
             } else {
                 speakerList(recording)
             }
@@ -662,13 +662,13 @@ struct RecordingDetailView: View {
                         try? modelContext.save()
                         showSpeakerPopover = false
                     } label: {
-                        HStack(spacing: 4) {
+                        HStack(spacing: Theme.spacingXS) {
                             Image(systemName: "person.badge.plus")
                                 .font(.caption)
                             Text("Use \"\(trimmed)\" as guest speaker")
                                 .font(.callout)
                         }
-                        .padding(8)
+                        .padding(Theme.spacingSM)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())
                     }
@@ -716,7 +716,7 @@ struct RecordingDetailView: View {
                     Text("Primary")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
-                        .padding(.horizontal, 4)
+                        .padding(.horizontal, Theme.spacingXS)
                         .padding(.vertical, 1)
                         .background(.quaternary)
                         .clipShape(Capsule())
@@ -728,8 +728,8 @@ struct RecordingDetailView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 6)
+            .padding(.horizontal, Theme.spacingSM)
+            .padding(.vertical, Theme.spacingXS)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -928,7 +928,7 @@ struct RecordingDetailView: View {
             appState.selectedOutputID = output.id
             appState.inspectorContent = .output(output)
         } label: {
-            HStack(spacing: 4) {
+            HStack(spacing: Theme.spacingXS) {
                 Circle()
                     .fill(Theme.statusColor(for: output.status))
                     .frame(width: 6, height: 6)
@@ -938,7 +938,7 @@ struct RecordingDetailView: View {
                     .lineLimit(1)
             }
             .padding(.horizontal, Theme.spacingSM)
-            .padding(.vertical, 6)
+            .padding(.vertical, Theme.spacingXS)
             .background(isSelected ? Color.accentColor.opacity(0.1) : Color.clear)
             .clipShape(RoundedRectangle(cornerRadius: Theme.radiusSM))
         }
@@ -1050,7 +1050,7 @@ struct RecordingDetailView: View {
                         .help("Open in inspector")
                     }
                     .padding(.horizontal, Theme.spacingMD)
-                    .padding(.vertical, 6)
+                    .padding(.vertical, Theme.spacingXS)
 
                     Divider()
 

@@ -250,9 +250,9 @@ struct OnboardingView: View {
                 }
 
                 if !addedSpeakers.isEmpty {
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: Theme.spacingXS) {
                         ForEach(Array(addedSpeakers.enumerated()), id: \.offset) { index, speaker in
-                            HStack(spacing: 6) {
+                            HStack(spacing: Theme.spacingXS) {
                                 Image(systemName: speaker.isPrimary ? "star.fill" : "person.fill")
                                     .font(.caption2)
                                     .foregroundStyle(speaker.isPrimary ? .yellow : .secondary)

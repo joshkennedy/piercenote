@@ -61,8 +61,8 @@ struct TemplateEditorView: View {
                         Spacer()
                         Text(source.capitalized)
                             .font(.caption)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3)
+                            .padding(.horizontal, Theme.spacingSM)
+                            .padding(.vertical, Theme.spacingXS)
                             .background(.quaternary)
                             .clipShape(Capsule())
                     }
@@ -74,7 +74,7 @@ struct TemplateEditorView: View {
                     .font(.body.monospaced())
                     .frame(minHeight: 250)
                     .scrollContentBackground(.hidden)
-                    .padding(4)
+                    .padding(Theme.spacingXS)
                     .background(.ultraThinMaterial)
                     .clipShape(RoundedRectangle(cornerRadius: Theme.radiusSM))
 
@@ -92,10 +92,10 @@ struct TemplateEditorView: View {
                                 } label: {
                                     Text(variable.token)
                                         .font(.caption.monospaced())
-                                        .padding(.horizontal, 6)
+                                        .padding(.horizontal, Theme.spacingXS)
                                         .padding(.vertical, 2)
                                         .background(Color.accentColor.opacity(0.1))
-                                        .clipShape(RoundedRectangle(cornerRadius: 4))
+                                        .clipShape(RoundedRectangle(cornerRadius: Theme.radiusSM))
                                 }
                                 .buttonStyle(.plain)
                                 .help(variable.name)

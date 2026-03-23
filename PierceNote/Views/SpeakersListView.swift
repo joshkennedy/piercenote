@@ -121,7 +121,7 @@ struct SpeakerRowView: View {
                 .font(.title3)
                 .foregroundStyle(speaker.isPrimary ? .yellow : .secondary)
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Theme.spacingXS) {
                 HStack(spacing: Theme.spacingXS) {
                     Text(speaker.name)
                         .font(.body)
@@ -131,7 +131,7 @@ struct SpeakerRowView: View {
                         Text("Primary")
                             .font(.caption2)
                             .foregroundStyle(.secondary)
-                            .padding(.horizontal, 6)
+                            .padding(.horizontal, Theme.spacingXS)
                             .padding(.vertical, 2)
                             .background(.quaternary)
                             .clipShape(Capsule())
@@ -151,7 +151,7 @@ struct SpeakerRowView: View {
 
             Spacer()
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, Theme.spacingXS)
     }
 }
 
