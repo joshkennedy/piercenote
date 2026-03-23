@@ -1,10 +1,10 @@
-# Recap
+# PierceNote
 
 Drop audio files, get content. A native macOS app that transcribes audio and generates structured text outputs using local or cloud AI.
 
 ## What it does
 
-1. **Watch a folder** — Recap monitors a folder for new audio files (or drag-and-drop manually)
+1. **Watch a folder** — PierceNote monitors a folder for new audio files (or drag-and-drop manually)
 2. **Transcribe** — WhisperKit transcribes audio locally on Apple Silicon
 3. **Generate** — LLM processes the transcript through your templates to produce summaries, notes, descriptions, and more
 
@@ -35,15 +35,15 @@ brew install xcodegen
 xcodegen generate
 
 # Build
-xcodebuild -scheme Recap -configuration Release build
+xcodebuild -scheme PierceNote -configuration Release build
 ```
 
-Or open `Recap.xcodeproj` in Xcode and build with Cmd+B.
+Or open `PierceNote.xcodeproj` in Xcode and build with Cmd+B.
 
 ## Running tests
 
 ```bash
-xcodebuild test -scheme Recap -configuration Debug
+xcodebuild test -scheme PierceNote -configuration Debug
 ```
 
 ## Architecture

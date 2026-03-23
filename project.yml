@@ -1,6 +1,6 @@
-name: Recap
+name: PierceNote
 options:
-  bundleIdPrefix: com.shpigford
+  bundleIdPrefix: com.outpost
   deploymentTarget:
     macOS: "14.0"
   xcodeVersion: "15.0"
@@ -14,38 +14,43 @@ packages:
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle
     from: "2.6.0"
+  mlx-swift-lm:
+    url: https://github.com/ml-explore/mlx-swift-lm
+    from: "2.30.6"
 
 targets:
-  Recap:
+  PierceNote:
     type: application
     platform: macOS
     sources:
-      - Recap
+      - PierceNote
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.shpigford.recap
-        PRODUCT_NAME: Recap
+        PRODUCT_BUNDLE_IDENTIFIER: com.outpost.piercenote
+        PRODUCT_NAME: PierceNote
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"
         INFOPLIST_KEY_LSUIElement: false
-        INFOPLIST_KEY_NSMicrophoneUsageDescription: "Recap needs microphone access for audio recording."
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "PierceNote needs microphone access for audio recording."
         SWIFT_STRICT_CONCURRENCY: complete
         MACOSX_DEPLOYMENT_TARGET: "14.0"
         GENERATE_INFOPLIST_FILE: true
     dependencies:
       - package: WhisperKit
       - package: Sparkle
+      - product: MLXLLM
+        package: mlx-swift-lm
     entitlements:
-      path: Recap/Recap.entitlements
+      path: PierceNote/PierceNote.entitlements
 
-  RecapTests:
+  PierceNoteTests:
     type: bundle.unit-test
     platform: macOS
     sources:
-      - RecapTests
+      - PierceNoteTests
     dependencies:
-      - target: Recap
+      - target: PierceNote
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.shpigford.recap.tests
+        PRODUCT_BUNDLE_IDENTIFIER: com.outpost.piercenote.tests
         GENERATE_INFOPLIST_FILE: true
