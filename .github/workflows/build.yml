@@ -1,0 +1,63 @@
+name: Build & Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install xcodegen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build
+        run: xcodebuild -scheme Recap -configuration Debug build
+
+      - name: Run tests
+        run: xcodebuild test -scheme Recap -configuration Debug
+
+  release:
+    needs: build
+    runs-on: macos-15
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install xcodegen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build Release
+        run: |
+          xcodebuild -scheme Recap -configuration Release \
+            -archivePath build/Recap.xcarchive archive
+
+      - name: Export app
+        run: |
+          xcodebuild -exportArchive \
+            -archivePath build/Recap.xcarchive \
+            -exportOptionsPlist ExportOptions.plist \
+            -exportPath build/export
+
+      - name: Create DMG
+        run: |
+          hdiutil create -volname "Recap" \
+            -srcfolder build/export/Recap.app \
+            -ov -format UDZO \
+            build/Recap-${{ github.ref_name }}.dmg
+
+      - name: Upload to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/Recap-${{ github.ref_name }}.dmg
+          generate_release_notes: true

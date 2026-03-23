@@ -1,0 +1,51 @@
+name: Recap
+options:
+  bundleIdPrefix: com.shpigford
+  deploymentTarget:
+    macOS: "14.0"
+  xcodeVersion: "15.0"
+  minimumXcodeGenVersion: "2.38.0"
+  createIntermediateGroups: true
+
+packages:
+  WhisperKit:
+    url: https://github.com/argmaxinc/WhisperKit
+    from: "0.9.0"
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    from: "2.6.0"
+
+targets:
+  Recap:
+    type: application
+    platform: macOS
+    sources:
+      - Recap
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.shpigford.recap
+        PRODUCT_NAME: Recap
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        INFOPLIST_KEY_LSUIElement: false
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "Recap needs microphone access for audio recording."
+        SWIFT_STRICT_CONCURRENCY: complete
+        MACOSX_DEPLOYMENT_TARGET: "14.0"
+        GENERATE_INFOPLIST_FILE: true
+    dependencies:
+      - package: WhisperKit
+      - package: Sparkle
+    entitlements:
+      path: Recap/Recap.entitlements
+
+  RecapTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - RecapTests
+    dependencies:
+      - target: Recap
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.shpigford.recap.tests
+        GENERATE_INFOPLIST_FILE: true
