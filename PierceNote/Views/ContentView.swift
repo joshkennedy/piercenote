@@ -230,6 +230,7 @@ struct RecordingRow: View {
                     if let duration = recording.duration {
                         Text(formatDuration(duration))
                             .font(.caption)
+                            .monospacedDigit()
                             .foregroundStyle(.secondary)
                         Text("·")
                             .foregroundStyle(.quaternary)
