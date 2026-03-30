@@ -98,6 +98,72 @@ final class ProcessingCoordinator {
         processNext()
     }
 
+    /// Result of a YouTube import batch operation.
+    struct YouTubeEnqueueResult {
+        let imported: Int
+        let failed: Int
+    }
+
+    /// Import one or more YouTube videos by URL (video or playlist), creating Recording + Transcript
+    /// for each video that has captions. Falls back to audio download for WhisperKit transcription
+    /// when captions are unavailable.
+    @discardableResult
+    func enqueueYouTubeImport(
+        url: String,
+        onImportProgress: @escaping @Sendable (Int, Int, String) -> Void
+    ) async -> YouTubeEnqueueResult {
+        guard let urlType = YouTubeImporter.parseURL(url) else {
+            return YouTubeEnqueueResult(imported: 0, failed: 1)
+        }
+
+        var importResults: [YouTubeImportResult] = []
+        var failCount = 0
+
+        switch urlType {
+        case .video:
+            do {
+                let result = try await YouTubeImporter.importVideo(url: url)
+                onImportProgress(1, 1, result.title)
+                importResults.append(result)
+            } catch {
+                failCount += 1
+            }
+        case .playlist:
+            let (results, errors) = await YouTubeImporter.importPlaylist(
+                url: url,
+                progressCallback: onImportProgress
+            )
+            importResults = results
+            failCount = errors.count
+        }
+
+        var importedCount = 0
+        for result in importResults {
+            let recording = Recording(
+                filePath: result.audioURL?.path ?? "",
+                fileName: result.title
+            )
+            recording.sourceType = .youtube
+            recording.sourceURL = result.videoURL
+            recording.duration = result.duration
+            modelContext.insert(recording)
+
+            if let transcriptText = result.transcript {
+                // Captions available — attach transcript directly, skip WhisperKit
+                let transcript = Transcript(content: transcriptText, engine: "youtube-captions", recording: recording)
+                modelContext.insert(transcript)
+            }
+            // If no transcript, recording stays with nil transcript and coordinator will transcribe audio
+
+            try? modelContext.save()
+            queue.append(recording.id)
+            importedCount += 1
+        }
+
+        processNext()
+        return YouTubeEnqueueResult(imported: importedCount, failed: failCount)
+    }
+
     var queueCount: Int { queue.count }
 
     // MARK: - Crash Recovery
@@ -145,41 +211,41 @@ final class ProcessingCoordinator {
     private func processRecording(id: UUID) async {
         guard let recording = fetchRecording(id: id) else { return }
 
-        // Step 1: Transcribe
-        guard let engine = transcriptionEngine else {
-            markError(recording: recording, message: "No transcription engine configured")
-            return
-        }
-
-        recording.status = .transcribing
-        onStateChange?(id, .transcribing)
-        try? modelContext.save()
-
-        do {
-            if !engine.isModelLoaded {
-                onProgress?(id, 0, "Downloading transcription model...")
-                try await engine.loadModel()
+        // If no transcript exists, run transcription first
+        if recording.transcript == nil {
+            guard let engine = transcriptionEngine else {
+                markError(recording: recording, message: "No transcription engine configured")
+                return
             }
 
-            onProgress?(id, 0, "Transcribing audio...")
-            let result = try await engine.transcribe(fileURL: URL(fileURLWithPath: recording.filePath)) { [weak self] progress, message in
-                Task { @MainActor in
-                    self?.onProgress?(id, progress, message)
-                }
-            }
-
-            // Store transcript
-            let transcript = Transcript(content: result.text, engine: result.engine, recording: recording)
-            modelContext.insert(transcript)
-            recording.duration = result.duration
+            recording.status = .transcribing
+            onStateChange?(id, .transcribing)
             try? modelContext.save()
 
-            // Unload transcription model before LLM
-            await engine.unloadModel()
+            do {
+                if !engine.isModelLoaded {
+                    onProgress?(id, 0, "Downloading transcription model...")
+                    try await engine.loadModel()
+                }
 
-        } catch {
-            markError(recording: recording, message: "Transcription failed: \(error.localizedDescription)")
-            return
+                onProgress?(id, 0, "Transcribing audio...")
+                let result = try await engine.transcribe(fileURL: URL(fileURLWithPath: recording.filePath)) { [weak self] progress, message in
+                    Task { @MainActor in
+                        self?.onProgress?(id, progress, message)
+                    }
+                }
+
+                let transcript = Transcript(content: result.text, engine: result.engine, recording: recording)
+                modelContext.insert(transcript)
+                recording.duration = result.duration
+                try? modelContext.save()
+
+                await engine.unloadModel()
+
+            } catch {
+                markError(recording: recording, message: "Transcription failed: \(error.localizedDescription)")
+                return
+            }
         }
 
         // Step 2: Generate outputs for each enabled template

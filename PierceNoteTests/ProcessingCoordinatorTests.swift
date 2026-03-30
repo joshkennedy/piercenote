@@ -144,6 +144,38 @@ final class ProcessingCoordinatorTests: XCTestCase {
     }
 
     @MainActor
+    func testRecordingWithExistingTranscriptSkipsTranscription() async {
+        // Create a template so generation runs
+        let template = Template(name: "Summary", prompt: "Summarize: {{transcript}}")
+        context.insert(template)
+        try? context.save()
+
+        // Create a recording that already has a transcript (simulating YouTube import)
+        let recording = Recording(filePath: "", fileName: "YouTube Sermon")
+        recording.sourceType = .youtube
+        recording.sourceURL = "https://www.youtube.com/watch?v=abc123"
+        context.insert(recording)
+
+        let transcript = Transcript(content: "This is the YouTube transcript.", engine: "youtube-captions", recording: recording)
+        context.insert(transcript)
+        try? context.save()
+
+        // Enqueue via reprocess (which adds to queue)
+        coordinator.reprocess(recordingID: recording.id)
+
+        // Wait for processing
+        try? await Task.sleep(for: .seconds(2))
+
+        // Verify: transcript content should still be the YouTube one (not re-transcribed)
+        let fetched = try? context.fetch(FetchDescriptor<Recording>()).first { $0.id == recording.id }
+        XCTAssertEqual(fetched?.transcript?.content, "This is the YouTube transcript.")
+        XCTAssertEqual(fetched?.transcript?.engine, "youtube-captions")
+
+        // Verify: the recording should be complete or completedWithErrors
+        XCTAssertTrue(fetched?.status == .complete || fetched?.status == .completedWithErrors)
+    }
+
+    @MainActor
     func testCurrentDateString() {
         let dateStr = ProcessingCoordinator.currentDateString()
         // Should be in YYYY-MM-DD format
