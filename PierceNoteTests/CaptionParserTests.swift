@@ -39,7 +39,26 @@ final class CaptionParserTests: XCTestCase {
         second line of same cue.
         """
         let result = CaptionParser.parseVTT(vtt)
-        XCTAssertEqual(result, "First line second line of same cue.")
+        XCTAssertEqual(result, "First line\nsecond line of same cue.")
+    }
+
+    func testVTTHandlesRollingWindowCaptions() {
+        let vtt = """
+        WEBVTT
+
+        00:00:01.000 --> 00:00:03.000
+        Hello and welcome
+
+        00:00:02.000 --> 00:00:04.000
+        Hello and welcome
+        to today's sermon
+
+        00:00:03.000 --> 00:00:05.000
+        to today's sermon
+        Let us begin
+        """
+        let result = CaptionParser.parseVTT(vtt)
+        XCTAssertEqual(result, "Hello and welcome\nto today's sermon\nLet us begin")
     }
 
     func testVTTDeduplicatesRepeatedLines() {

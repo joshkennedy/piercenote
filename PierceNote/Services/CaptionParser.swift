@@ -32,20 +32,29 @@ enum CaptionParser {
 
     private static func parseCues(from input: String) -> String {
         let lines = input.components(separatedBy: .newlines)
-        var cueLines: [String] = []
+        var allLines: [String] = []  // All unique output lines in order
+        var currentCueLines: [String] = []  // Lines in the current cue
         var inCue = false
-        var previousLine: String?
 
         for line in lines {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
 
             if trimmed.hasPrefix("WEBVTT") { continue }
             if trimmed.isEmpty {
+                if inCue {
+                    // End of cue — process collected lines
+                    processCue(currentCueLines, into: &allLines)
+                    currentCueLines = []
+                }
                 inCue = false
-                previousLine = nil
                 continue
             }
             if trimmed.contains(timestampPattern) {
+                // If we were already in a cue (no blank line between cues), flush it
+                if inCue && !currentCueLines.isEmpty {
+                    processCue(currentCueLines, into: &allLines)
+                    currentCueLines = []
+                }
                 inCue = true
                 continue
             }
@@ -54,19 +63,42 @@ enum CaptionParser {
             if inCue {
                 let cleaned = trimmed.replacing(htmlTagPattern, with: "")
                     .trimmingCharacters(in: .whitespaces)
-                guard !cleaned.isEmpty else { continue }
-
-                if let prev = previousLine, cueLines.last == prev {
-                    cueLines[cueLines.count - 1] = prev + " " + cleaned
-                } else {
-                    if cueLines.last != cleaned {
-                        cueLines.append(cleaned)
-                    }
+                if !cleaned.isEmpty {
+                    currentCueLines.append(cleaned)
                 }
-                previousLine = cueLines.last
             }
         }
 
-        return cueLines.joined(separator: "\n")
+        // Flush any remaining cue
+        if !currentCueLines.isEmpty {
+            processCue(currentCueLines, into: &allLines)
+        }
+
+        return allLines.joined(separator: "\n")
+    }
+
+    /// Add lines from a cue that aren't already present at the end of allLines.
+    /// Handles rolling windows where the first N lines of a new cue repeat the last N lines.
+    private static func processCue(_ cueLines: [String], into allLines: inout [String]) {
+        guard !cueLines.isEmpty else { return }
+
+        if allLines.isEmpty {
+            allLines.append(contentsOf: cueLines)
+            return
+        }
+
+        // Find how many leading lines of this cue match trailing lines of allLines
+        var overlapCount = 0
+        for candidateOverlap in 1...min(cueLines.count, allLines.count) {
+            let tailSlice = allLines.suffix(candidateOverlap)
+            let headSlice = cueLines.prefix(candidateOverlap)
+            if Array(tailSlice) == Array(headSlice) {
+                overlapCount = candidateOverlap
+            }
+        }
+
+        // Append only the non-overlapping lines
+        let newLines = cueLines.dropFirst(overlapCount)
+        allLines.append(contentsOf: newLines)
     }
 }
