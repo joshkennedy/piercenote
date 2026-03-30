@@ -79,6 +79,21 @@ final class RecordingTests: XCTestCase {
         XCTAssertEqual(recording.transcript?.engine, "whisperkit")
     }
 
+    func testYouTubeSourceProperties() {
+        let recording = Recording(filePath: "", fileName: "Sermon Title")
+        recording.sourceType = .youtube
+        recording.sourceURL = "https://www.youtube.com/watch?v=abc123"
+
+        XCTAssertEqual(recording.sourceType, .youtube)
+        XCTAssertEqual(recording.sourceURL, "https://www.youtube.com/watch?v=abc123")
+    }
+
+    func testDefaultSourceTypeIsAudioFile() {
+        let recording = Recording(filePath: "/path/to/file.mp3", fileName: "test")
+        XCTAssertEqual(recording.sourceType, .audioFile)
+        XCTAssertNil(recording.sourceURL)
+    }
+
     func testOutputRelationship() throws {
         let recording = Recording(filePath: "/tmp/test.mp3", fileName: "test.mp3")
         context.insert(recording)
