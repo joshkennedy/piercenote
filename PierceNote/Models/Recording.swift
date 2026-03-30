@@ -27,8 +27,8 @@ final class Recording {
     var createdAt: Date
     var updatedAt: Date
 
-    // Source tracking
-    var sourceType: RecordingSourceType = RecordingSourceType.audioFile
+    // Source tracking (optional for backward compatibility with existing data)
+    var sourceType: RecordingSourceType?
     var sourceURL: String?
 
     // Sermon metadata
