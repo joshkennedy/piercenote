@@ -27,3 +27,5 @@ CLAUDE.md
 
 # Internal design docs
 docs/designs/
+.worktrees/
+PierceNote/Resources/yt-dlp_macos

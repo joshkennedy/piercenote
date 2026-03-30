@@ -222,9 +222,17 @@ struct RecordingRow: View {
             statusIndicator
 
             VStack(alignment: .leading, spacing: Theme.spacingXS) {
-                Text(recording.displayName)
-                    .font(.body)
-                    .lineLimit(1)
+                HStack(spacing: Theme.spacingXS) {
+                    Text(recording.displayName)
+                        .font(.body)
+                        .lineLimit(1)
+
+                    if recording.sourceType == .youtube {
+                        Image(systemName: "play.rectangle.fill")
+                            .font(.caption2)
+                            .foregroundStyle(.red)
+                    }
+                }
 
                 HStack(spacing: Theme.spacingXS) {
                     if let duration = recording.duration {
@@ -299,6 +307,7 @@ struct WorkspaceView: View {
 struct DropZoneView: View {
     @Environment(AppState.self) private var appState
     @State private var isTargeted = false
+    @State private var youtubeURL = ""
 
     var body: some View {
         VStack(spacing: Theme.spacingMD) {
@@ -320,6 +329,32 @@ struct DropZoneView: View {
             }
             .buttonStyle(.bordered)
             .keyboardShortcut("o", modifiers: .command)
+
+            // YouTube import
+            Divider()
+                .padding(.horizontal, Theme.spacingXL)
+                .padding(.vertical, Theme.spacingXS)
+
+            HStack(spacing: Theme.spacingSM) {
+                Image(systemName: "play.rectangle.fill")
+                    .foregroundStyle(.red)
+                TextField("Paste a YouTube URL...", text: $youtubeURL)
+                    .textFieldStyle(.roundedBorder)
+                    .onSubmit {
+                        submitYouTubeURL()
+                    }
+            }
+            .frame(maxWidth: 400)
+
+            if appState.isImportingYouTube {
+                HStack(spacing: Theme.spacingSM) {
+                    ProgressView()
+                        .controlSize(.small)
+                    Text(appState.youtubeImportProgress)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {
@@ -359,6 +394,17 @@ struct DropZoneView: View {
                 }
             }
         }
+    }
+
+    private func submitYouTubeURL() {
+        let trimmed = youtubeURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        guard YouTubeImporter.parseURL(trimmed) != nil else {
+            youtubeURL = ""
+            return
+        }
+        appState.importYouTubeURL(trimmed)
+        youtubeURL = ""
     }
 }
 
@@ -574,6 +620,19 @@ struct RecordingDetailView: View {
                     ), displayedComponents: .date)
                     .labelsHidden()
                     .fixedSize()
+                }
+            }
+
+            if let sourceURL = recording.sourceURL {
+                HStack(spacing: Theme.spacingXS) {
+                    Image(systemName: "play.rectangle.fill")
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                    Link(sourceURL, destination: URL(string: sourceURL)!)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
                 }
             }
         }

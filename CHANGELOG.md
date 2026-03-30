@@ -2,6 +2,21 @@
 
 All notable changes to PierceNote will be documented in this file.
 
+## [0.2.0] - 2026-03-30
+
+### Added
+- YouTube transcript import: paste a video or playlist URL, get transcripts without API keys
+- Caption priority chain: manual captions, auto-generated captions, audio download fallback
+- Playlist support: each video becomes its own Recording with metadata
+- Speaker auto-matching from YouTube channel name against existing roster
+- YouTube badge in sidebar and source URL in recording detail view
+- CaptionParser for VTT/SRT to plaintext conversion with rolling-window dedup
+- yt-dlp binary bundling with download script (`scripts/download-yt-dlp.sh`)
+
+### Changed
+- ProcessingCoordinator skips transcription when a transcript already exists (YouTube imports)
+- Recording model gains optional sourceType and sourceURL fields (backward-compatible)
+
 ## [0.1.0] - 2026-03-23
 
 ### Added

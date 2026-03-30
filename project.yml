@@ -23,7 +23,11 @@ targets:
     type: application
     platform: macOS
     sources:
-      - PierceNote
+      - path: PierceNote
+        excludes:
+          - Resources/yt-dlp_macos
+      - path: PierceNote/Resources/yt-dlp_macos
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.outpost.piercenote

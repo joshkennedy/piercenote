@@ -1,6 +1,11 @@
 import Foundation
 import SwiftData
 
+enum RecordingSourceType: String, Codable {
+    case audioFile
+    case youtube
+}
+
 enum RecordingStatus: String, Codable {
     case pending
     case transcribing
@@ -21,6 +26,10 @@ final class Recording {
     var duration: TimeInterval?
     var createdAt: Date
     var updatedAt: Date
+
+    // Source tracking (optional for backward compatibility with existing data)
+    var sourceType: RecordingSourceType?
+    var sourceURL: String?
 
     // Sermon metadata
     var sermonTitle: String?
@@ -68,6 +77,8 @@ final class Recording {
         self.duration = nil
         self.createdAt = Date()
         self.updatedAt = Date()
+        self.sourceType = .audioFile
+        self.sourceURL = nil
         self.recordingDate = Date()
         self.sermonTitle = nil
         self.speaker = nil

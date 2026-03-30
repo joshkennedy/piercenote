@@ -36,6 +36,11 @@ final class AppState {
     var processingStage: String = ""
     var queueCount: Int = 0
 
+    // MARK: - YouTube Import
+
+    var isImportingYouTube: Bool = false
+    var youtubeImportProgress: String = ""
+
     // MARK: - Folder Watcher
 
     var isWatching: Bool = false
@@ -187,6 +192,33 @@ final class AppState {
         Task {
             await coordinator.enqueue(fileURL: url)
             queueCount = coordinator.queueCount
+        }
+    }
+
+    /// Import from a YouTube URL (video or playlist).
+    @MainActor
+    func importYouTubeURL(_ urlString: String) {
+        guard let coordinator else { return }
+        isImportingYouTube = true
+        youtubeImportProgress = "Starting YouTube import..."
+
+        Task {
+            let result = await coordinator.enqueueYouTubeImport(
+                url: urlString,
+                onImportProgress: { [weak self] current, total, title in
+                    Task { @MainActor in
+                        self?.youtubeImportProgress = "Importing video \(current) of \(total)..."
+                    }
+                }
+            )
+
+            isImportingYouTube = false
+            queueCount = coordinator.queueCount
+
+            if result.failed > 0 {
+                let summary = "Imported \(result.imported) video(s). \(result.failed) failed."
+                showError(summary)
+            }
         }
     }
 

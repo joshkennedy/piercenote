@@ -5,14 +5,15 @@ Drop audio files, get content. A native macOS app that transcribes audio and gen
 ## What it does
 
 1. **Watch a folder** — PierceNote monitors a folder for new audio files (or drag-and-drop manually)
-2. **Transcribe** — WhisperKit transcribes audio locally on Apple Silicon
-3. **Generate** — LLM processes the transcript through your templates to produce summaries, notes, descriptions, and more
+2. **Import from YouTube** — Paste a video or playlist URL to pull transcripts directly (no API keys needed)
+3. **Transcribe** — WhisperKit transcribes audio locally on Apple Silicon (skipped when YouTube captions are available)
+4. **Generate** — LLM processes the transcript through your templates to produce summaries, notes, descriptions, and more
 
 ## Use cases
 
-**Churches** — Drop sermon audio, get: paragraph summary, extended summary, YouTube description, podcast description, and small group discussion guide with questions woven into the content recap.
+**Churches** — Drop sermon audio or paste a YouTube link, get: paragraph summary, extended summary, YouTube description, podcast description, and small group discussion guide with questions woven into the content recap.
 
-**Podcasts** — Drop episode audio, get: show notes, episode summary, YouTube description, social media posts, and a blog post.
+**Podcasts** — Drop episode audio or import from YouTube, get: show notes, episode summary, YouTube description, social media posts, and a blog post.
 
 **Meetings** — Drop meeting recordings, get: action items, meeting summary, and key decisions.
 
@@ -34,6 +35,9 @@ brew install xcodegen
 # Generate the Xcode project
 xcodegen generate
 
+# Download yt-dlp for YouTube import support
+./scripts/download-yt-dlp.sh
+
 # Build
 xcodebuild -scheme PierceNote -configuration Release build
 ```
@@ -53,6 +57,7 @@ xcodebuild test -scheme PierceNote -configuration Debug
 - **LLM backends** — MLX (local), Ollama (local), OpenAI (cloud), Anthropic (cloud)
 - **FolderWatcher** — FSEvents-based directory monitoring
 - **ProcessingCoordinator** — Orchestrates transcription → generation pipeline
+- **YouTubeImporter** — Extracts captions and metadata via bundled yt-dlp (no API keys)
 - **Template system** — Variable interpolation (`{{transcript}}`, `{{filename}}`, `{{date}}`) with preset packs
 
 ## Supported audio formats
