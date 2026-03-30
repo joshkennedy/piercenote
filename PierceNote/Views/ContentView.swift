@@ -222,9 +222,17 @@ struct RecordingRow: View {
             statusIndicator
 
             VStack(alignment: .leading, spacing: Theme.spacingXS) {
-                Text(recording.displayName)
-                    .font(.body)
-                    .lineLimit(1)
+                HStack(spacing: Theme.spacingXS) {
+                    Text(recording.displayName)
+                        .font(.body)
+                        .lineLimit(1)
+
+                    if recording.sourceType == .youtube {
+                        Image(systemName: "play.rectangle.fill")
+                            .font(.caption2)
+                            .foregroundStyle(.red)
+                    }
+                }
 
                 HStack(spacing: Theme.spacingXS) {
                     if let duration = recording.duration {
@@ -612,6 +620,19 @@ struct RecordingDetailView: View {
                     ), displayedComponents: .date)
                     .labelsHidden()
                     .fixedSize()
+                }
+            }
+
+            if let sourceURL = recording.sourceURL {
+                HStack(spacing: Theme.spacingXS) {
+                    Image(systemName: "play.rectangle.fill")
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                    Link(sourceURL, destination: URL(string: sourceURL)!)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
                 }
             }
         }
