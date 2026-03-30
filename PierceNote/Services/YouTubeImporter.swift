@@ -276,24 +276,22 @@ final class YouTubeImporter: Sendable {
             process.standardOutput = stdoutPipe
             process.standardError = stderrPipe
 
+            process.terminationHandler = { proc in
+                if proc.terminationStatus != 0 {
+                    let stderrData = stderrPipe.fileHandleForReading.readDataToEndOfFile()
+                    let errorMsg = String(data: stderrData, encoding: .utf8) ?? "Unknown error"
+                    continuation.resume(throwing: YouTubeImportError.ytdlpFailed(errorMsg))
+                } else {
+                    let data = stdoutPipe.fileHandleForReading.readDataToEndOfFile()
+                    continuation.resume(returning: data)
+                }
+            }
+
             do {
                 try process.run()
             } catch {
                 continuation.resume(throwing: YouTubeImportError.ytdlpFailed(error.localizedDescription))
-                return
             }
-
-            process.waitUntilExit()
-
-            if process.terminationStatus != 0 {
-                let stderrData = stderrPipe.fileHandleForReading.readDataToEndOfFile()
-                let errorMsg = String(data: stderrData, encoding: .utf8) ?? "Unknown error"
-                continuation.resume(throwing: YouTubeImportError.ytdlpFailed(errorMsg))
-                return
-            }
-
-            let data = stdoutPipe.fileHandleForReading.readDataToEndOfFile()
-            continuation.resume(returning: data)
         }
     }
 }
